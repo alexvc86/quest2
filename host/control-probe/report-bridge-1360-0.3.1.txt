@@ -1,0 +1,7 @@
+QuestDirect bridge probe 0.3.1 fw=0x13600007
+getpid wrapper bytes:
+48c7c0140000004989ca0f057201c348
+BRIDGE probe answered
+GAME title=PPSA38500 pid=131 remote_getpid=131 PASS
+RESULT games=1 passed=1; allocation and input interception remain untested
+DONE result=0; no process writes performed

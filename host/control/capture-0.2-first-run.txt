@@ -1,0 +1,30 @@
+PBS Session Report
+==================
+Report Version:    1
+Payload:           PBS-Payload 0.4.0 (native-request-v3)
+Date/Time:         2026-12-04 17:55:04 UTC
+Firmware:          13.60 (0x13600007)
+Capture Profile:   0x13600007 exact request=0x2e8 kind=0x1a8 initializers=33
+Arguments:         (defaults)
+Controller:        compiled=0 enabled=0
+Image Base:        main=0x200000000
+Previous Session:  did not finish (killed, hung or console powered off): running pid=119 started=1796400667
+Files:             problems.txt (this session's problems), inject.1-4.txt (previous sessions), controller.log, session.state
+                   The previous report is inject.1.txt; attach it with this one.
+
+== Startup [+0.523s] ==
+PROBLEM n=1 t=553 sev=note stage=previous-session code=00000000 name=- errno=0 detail=did not finish (killed, hung or console powered off): running pid=119 started=1796400667
+PBS startup firmware=0x13600007 capture_profile=available
+Runtime revision=native-request-v3 exact-initializers=1 safe-worker-diagnostics=1
+Controller compiled=0 enabled=0
+
+== Capture attempt 1: 1920x1080 feature 12 (automatic profile) [+0.801s] ==
+avopenfast SceRemotePlay grant
+Capture lifecycle: owned-init + resource STOP cleanup v1
+begin failed errno=12
+PROBLEM n=2 t=958 sev=fatal stage=attach code=00000000 name=- errno=0 detail=cannot attach to SceRemotePlay errno=12 (is Remote Play running?)
+
+== Summary [+1.288s] ==
+Termination:       could not attach to SceRemotePlay (exit 1)
+First Problem:     attach code=0x00000000 - cannot attach to SceRemotePlay errno=12 (is Remote Play running?)
+SUMMARY problems=2 first=n=1 stage=previous-session code=00000000 sev=note worst=fatal exit=1

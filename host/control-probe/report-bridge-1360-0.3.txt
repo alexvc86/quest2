@@ -1,0 +1,5 @@
+QuestDirect bridge probe 0.3 fw=0x13600007
+getpid wrapper bytes:
+48c7c0140000004989ca0f057201c348
+STOP: expected syscall instruction missing at getpid+7
+DONE result=2; no process writes performed

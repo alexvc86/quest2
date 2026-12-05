@@ -1,0 +1,17 @@
+# Diagnósticos y registros de pruebas
+host/diagnostics/
+*.log
+
+# Salidas de compilación (APK, ELF, binarios de prueba)
+dist/
+
+# Herramientas descargadas (SDK PS5, Android cmdline, platform-tools, zips)
+tools/
+
+# Build de Android / IDE
+.gradle/
+.cxx/
+build/
+local.properties
+.idea/
+*.iml

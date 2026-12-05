@@ -1,0 +1,24 @@
+QuestDirect control 0.2 integrated, UDP 7531; standard scePadReadState only
+inspect: libScePad is "libScePad.sprx" in pid 131
+inspect: pid 131 libScePad handle 139 base 0x8009f8000
+  scePadReadState                        0x8009fb080 (+0x3080)
+  scePadReadStateExt                     0x8009fb0a0 (+0x30a0)
+  scePadRead                             0x8009fb090 (+0x3090)
+  scePadReadExt                          0x8009fb0b0 (+0x30b0)
+  scePadSetVibration                     0x8009fd350 (+0x5350)
+  scePadSetVibrationMode                 0x800a08040 (+0x10040)
+  scePadSetMotionSensorState             0x8009fc5a0 (+0x45a0)
+  scePadSetAngularVelocityDeadbandState  0x8009fcaf0 (+0x4af0)
+  scePadGetControllerInformation         0x8009fe620 (+0x6620)
+inspect: 9/9 exports resolved
+slots: object list at proc+0x3e8, 72 objects, contains libScePad
+slots: scanning 730 relocations of /app0/eboot.bin (base 0x400000)
+  scePadReadState                        slot 0xa7ea780 -> 0x8009fb080 prot 0x1
+  scePadGetControllerInformation         slot 0xa7ea788 -> 0x8009fe620 prot 0x1
+  scePadSetVibration                     slot 0xa7ea7a8 -> 0x8009fd350 prot 0x1
+slots: scanning 115 relocations of /app0/sce_module/libc.prx (base 0x80000000)
+slots: scanning 92 relocations of /app0/sce_module/libSceNpCppWebApi.prx (base 0x801a0000)
+slots: 72 objects walked, 937 relocations read, 3 pad slot(s) found
+ATTACHED title=PPSA38500 pid=131 slot=0xa7ea780 clock=0x800015460
+MENU active=1 buttons=0xc08
+MENU active=0 buttons=0x0

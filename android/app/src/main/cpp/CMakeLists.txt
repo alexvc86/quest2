@@ -1,0 +1,6 @@
+cmake_minimum_required(VERSION 3.22.1)
+project(questdirect LANGUAGES C CXX)
+find_package(OpenXR REQUIRED CONFIG)
+add_library(questdirect SHARED main.cpp)
+target_compile_definitions(questdirect PRIVATE XR_USE_PLATFORM_ANDROID XR_USE_GRAPHICS_API_OPENGL_ES)
+target_link_libraries(questdirect OpenXR::openxr_loader android log EGL GLESv3 jnigraphics)

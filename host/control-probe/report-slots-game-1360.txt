@@ -1,0 +1,99 @@
+QuestDirect slots probe 0.2 READ ONLY fw=0x13600007
+GAME pid=131 title=PPSA38500 name=eboot.bin
+inspect: libScePad is "libScePad.sprx" in pid 131
+inspect: pid 131 libScePad handle 139 base 0x8009f8000
+  scePadReadState                        0x8009fb080 (+0x3080)
+  scePadReadStateExt                     0x8009fb0a0 (+0x30a0)
+  scePadRead                             0x8009fb090 (+0x3090)
+  scePadReadExt                          0x8009fb0b0 (+0x30b0)
+  scePadSetVibration                     0x8009fd350 (+0x5350)
+  scePadSetVibrationMode                 0x800a08040 (+0x10040)
+  scePadSetMotionSensorState             0x8009fc5a0 (+0x45a0)
+  scePadSetAngularVelocityDeadbandState  0x8009fcaf0 (+0x4af0)
+  scePadGetControllerInformation         0x8009fe620 (+0x6620)
+inspect: 9/9 exports resolved
+slots: object list at proc+0x3e8, 72 objects, contains libScePad
+  obj  1 h=304942678087 base=0xffffc1690ce177c0 size=0xffffc169284428c0 sane=0 own=0 ds=1 rela=0x40/131 <the executable>
+  obj  2 h=0 base=0x400000 size=0xe7c8000 sane=1 own=1 ds=1 rela=0xffffff80195a3c90/17520 /app0/eboot.bin
+slots: scanning 730 relocations of /app0/eboot.bin (base 0x400000)
+  scePadReadState                        slot 0xa7ea780 -> 0x8009fb080 prot 0x1
+  scePadGetControllerInformation         slot 0xa7ea788 -> 0x8009fe620 prot 0x1
+  scePadSetVibration                     slot 0xa7ea7a8 -> 0x8009fd350 prot 0x1
+  obj  3 h=8193 base=0x800000000 size=0xa4000 sane=1 own=0 ds=1 rela=0xffffff80115ecf38/1464 /VPUprebP0c/common/lib/libkernel.sprx
+  obj  4 h=2 base=0x8000a4000 size=0x1c8000 sane=1 own=0 ds=1 rela=0xffffff8015d3c760/4176 /VPUprebP0c/common/lib/libSceLibcInternal.sprx
+  obj  5 h=17 base=0x80026c000 size=0x2c000 sane=1 own=0 ds=1 rela=0xffffff8015a90fd8/1512 /VPUprebP0c/common/lib/libSceSysmodule.sprx
+  obj  6 h=19 base=0x800298000 size=0x14000 sane=1 own=0 ds=1 rela=0xffffc1692aaa9a28/816 /VPUprebP0c/common/lib/libSceAmpr.sprx
+  obj  7 h=20 base=0x80000000 size=0x1a0000 sane=1 own=1 ds=1 rela=0xffffff801a39dcd8/2760 /app0/sce_module/libc.prx
+slots: scanning 115 relocations of /app0/sce_module/libc.prx (base 0x80000000)
+  obj  8 h=46 base=0x8002ac000 size=0x1e8000 sane=1 own=0 ds=1 rela=0xffffff800fffb6b8/2184 /VPUprebP0c/common/lib/libSceNet.sprx
+  obj  9 h=61 base=0x800494000 size=0x24000 sane=1 own=0 ds=1 rela=0xffffc16903809638/672 /VPUprebP0c/common/lib/libSceIpmi.sprx
+  obj 10 h=62 base=0x8004b8000 size=0x14000 sane=1 own=0 ds=1 rela=0xffffc16903811fd0/1032 /VPUprebP0c/common/lib/libSceMbus.sprx
+  obj 11 h=63 base=0x8004cc000 size=0x10000 sane=1 own=0 ds=1 rela=0xffffc169035db178/264 /VPUprebP0c/common/lib/libSceRegMgr.sprx
+  obj 12 h=64 base=0x8004dc000 size=0x10000 sane=1 own=0 ds=1 rela=0xffffc169037fcb90/288 /VPUprebP0c/common/lib/libSceRtc.sprx
+  obj 13 h=65 base=0x8004ec000 size=0x1c000 sane=1 own=0 ds=1 rela=0xffffc1690a812a50/216 /VPUprebP0c/common/lib/libSceRazorCpu.sprx
+  obj 14 h=66 base=0x800508000 size=0x24000 sane=1 own=0 ds=1 rela=0xffffc169038166f8/1032 /VPUprebP0c/common/lib/libSceAvSetting.sprx
+  obj 15 h=67 base=0x80052c000 size=0x38000 sane=1 own=0 ds=1 rela=0xffffff8011c384c8/2232 /VPUprebP0c/common/lib/libSceVideoOut.sprx
+  obj 16 h=68 base=0x800564000 size=0x24000 sane=1 own=0 ds=1 rela=0xffffc16903ac67d0/1224 /VPUprebP0c/common/lib/libSceAgcDriver.sprx
+  obj 17 h=128 base=0x800588000 size=0x4c000 sane=1 own=0 ds=1 rela=0xffffff801962f8d8/2280 /VPUprebP0c/common/lib/libSceAgc.sprx
+  obj 18 h=130 base=0x8005d4000 size=0x3d8000 sane=1 own=0 ds=1 rela=0xffffff80120bfb60/3312 /VPUprebP0c/common/lib/libSceAudioOut.sprx
+  obj 19 h=134 base=0x8009ac000 size=0x14000 sane=1 own=0 ds=1 rela=0xffffc169034b51c0/1272 /VPUprebP0c/common/lib/libSceAudioIn.sprx
+  obj 20 h=137 base=0x8009c0000 size=0x10000 sane=1 own=0 ds=1 rela=0xffffc16903a16b40/288 /VPUprebP0c/common/lib/libSceAjmi.sprx
+  obj 21 h=138 base=0x8009d0000 size=0x28000 sane=1 own=0 ds=1 rela=0xffffff8015824cd0/336 /VPUprebP0c/common/lib/libSceAjm.native.sprx
+  obj 22 h=139 base=0x8009f8000 size=0x34000 sane=1 own=0 ds=1 rela=0xffffc16903822820/696 /VPUprebP0c/common/lib/libScePad.sprx
+  obj 23 h=140 base=0x800a2c000 size=0x14000 sane=1 own=0 ds=1 rela=0xffffc16950055880/336 /VPUprebP0c/common/lib/libSceNetCtl.sprx
+  obj 24 h=142 base=0x800a40000 size=0x16c000 sane=1 own=0 ds=1 rela=0xffffff80191b6158/3312 /VPUprebP0c/common/lib/libSceSsl.sprx
+  obj 25 h=144 base=0x800bac000 size=0x60000 sane=1 own=0 ds=1 rela=0xffffff80120b61c8/3504 /VPUprebP0c/common/lib/libSceHttpCache.sprx
+  obj 26 h=147 base=0x800c0c000 size=0x48000 sane=1 own=0 ds=1 rela=0xffffff8011d9e7b8/2904 /VPUprebP0c/common/lib/libSceHttp.sprx
+  obj 27 h=149 base=0x800c54000 size=0x40000 sane=1 own=0 ds=1 rela=0xffffff8011e66268/3096 /VPUprebP0c/common/lib/libSceHttp2.sprx
+  obj 28 h=152 base=0x800c94000 size=0x50000 sane=1 own=0 ds=1 rela=0xffffff80191e9930/3552 /VPUprebP0c/common/lib/libSceNpCommon.sprx
+  obj 29 h=153 base=0x800ce4000 size=0x64000 sane=1 own=0 ds=1 rela=0xffffff8019288130/5784 /VPUprebP0c/common/lib/libSceNpManager.sprx
+  obj 30 h=197 base=0x800d48000 size=0x10000 sane=1 own=0 ds=1 rela=0xffffc16950330ad8/720 /VPUprebP0c/common/lib/libSceNpGameIntent.sprx
+  obj 31 h=200 base=0x800d58000 size=0x30000 sane=1 own=0 ds=1 rela=0xffffff8011e06cb0/5112 /VPUprebP0c/common/lib/libSceNpWebApi2.sprx
+  obj 32 h=211 base=0x800d88000 size=0x4c000 sane=1 own=0 ds=1 rela=0xffffff801a4b5fc8/3288 /VPUprebP0c/common/lib/libSceSaveData.native.sprx
+  obj 33 h=212 base=0x800dd4000 size=0x54000 sane=1 own=0 ds=1 rela=0xffffff8019128938/4320 /VPUprebP0c/common/lib/libSceSystemService.sprx
+  obj 34 h=229 base=0x800e28000 size=0x20000 sane=1 own=0 ds=1 rela=0xffffff80191174d8/1584 /VPUprebP0c/common/lib/libSceUserService.sprx
+  obj 35 h=230 base=0x800e48000 size=0x10000 sane=1 own=0 ds=1 rela=0xffffc16903716ee0/1128 /VPUprebP0c/common/lib/libSceCommonDialog.sprx
+  obj 36 h=232 base=0x800e58000 size=0x10000 sane=1 own=0 ds=1 rela=0xffffc169034c16e8/144 /VPUprebP0c/common/lib/libSceSysUtil.sprx
+  obj 37 h=257 base=0x800e68000 size=0x14000 sane=1 own=0 ds=1 rela=0xffffc16909930b00/864 /VPUprebP0c/common/lib/libSceImeDialog.sprx
+  obj 38 h=451 base=0x800e7c000 size=0x20000 sane=1 own=0 ds=1 rela=0xffffc1690e90def8/2760 /VPUprebP0c/common/lib/libSceNpUniversalDataSystem.sprx
+  obj 39 h=457 base=0x800e9c000 size=0x14000 sane=1 own=0 ds=1 rela=0xffffc1690a87f040/1632 /VPUprebP0c/common/lib/libSceWebBrowserDialog.sprx
+  obj 40 h=459 base=0x800eb0000 size=0x10000 sane=1 own=0 ds=1 rela=0xffffc16903e88b58/888 /VPUprebP0c/common/lib/libSceNpCommerce.sprx
+  obj 41 h=461 base=0x800ec0000 size=0x28000 sane=1 own=0 ds=1 rela=0xffffc1692df314c0/2256 /VPUprebP0c/common/lib/libSceSaveDataDialog.native.sprx
+  obj 42 h=463 base=0x800ee8000 size=0x10000 sane=1 own=0 ds=1 rela=0xffffc16950332ab0/864 /VPUprebP0c/common/lib/libSceMsgDialog.native.sprx
+  obj 43 h=465 base=0x800ef8000 size=0x14000 sane=1 own=0 ds=1 rela=0xffffc169034056a0/480 /VPUprebP0c/common/lib/libSceSigninDialog.sprx
+  obj 44 h=467 base=0x800f0c000 size=0x1c000 sane=1 own=0 ds=1 rela=0xffffc1692df35770/2352 /VPUprebP0c/common/lib/libSceShare.native.sprx
+  obj 45 h=468 base=0x800f28000 size=0x18000 sane=1 own=0 ds=1 rela=0xffffc1692b0fd5e0/1056 /VPUprebP0c/common/lib/libSceGameLiveStreaming.sprx
+  obj 46 h=470 base=0x800f40000 size=0x10000 sane=1 own=0 ds=1 rela=0xffffc169094009b8/504 /VPUprebP0c/common/lib/libSceSharePlay.sprx
+  obj 47 h=472 base=0x800f50000 size=0x1c000 sane=1 own=0 ds=1 rela=0xffffc169317254a8/1416 /VPUprebP0c/common/lib/libSceNpTrophy2.sprx
+  obj 48 h=479 base=0x800f6c000 size=0x10000 sane=1 own=0 ds=1 rela=0xffffc1692b0a6c60/1080 /VPUprebP0c/common/lib/libSceNpAuth.sprx
+  obj 49 h=485 base=0x800f7c000 size=0x14000 sane=1 own=0 ds=1 rela=0xffffc1692b0b0960/360 /VPUprebP0c/common/lib/libSceNpEntitlementAccess.sprx
+  obj 50 h=487 base=0x800f90000 size=0x1c000 sane=1 own=0 ds=1 rela=0xffffc1695008a9c8/672 /VPUprebP0c/common/lib/libSceJson2.sprx
+  obj 51 h=488 base=0x801a0000 size=0x5a0000 sane=1 own=1 ds=1 rela=0xffffff801cb6bff0/2208 /app0/sce_module/libSceNpCppWebApi.prx
+slots: scanning 92 relocations of /app0/sce_module/libSceNpCppWebApi.prx (base 0x801a0000)
+  obj 52 h=552 base=0x800fac000 size=0x14000 sane=1 own=0 ds=1 rela=0xffffc16931b08c68/456 /VPUprebP0c/common/lib/libSceAppContent.sprx
+  obj 53 h=555 base=0x800fc0000 size=0x10000 sane=1 own=0 ds=1 rela=0xffffc1692b0d6928/456 /VPUprebP0c/common/lib/libScePlayGo.sprx
+  obj 54 h=891 base=0x800fd0000 size=0x78000 sane=1 own=0 ds=1 rela=0xffffc1695094d530/1824 /VPUprebP0c/common/lib/libSceVoice.sprx
+  obj 55 h=899 base=0x801048000 size=0x10000 sane=1 own=0 ds=1 rela=0xffffc16903abd418/240 /VPUprebP0c/common/lib/libSceRandom.sprx
+  obj 56 h=900 base=0x801058000 size=0x24000 sane=1 own=0 ds=1 rela=0xffffc16903ac0970/960 /VPUprebP0c/common/lib/libSceSystemLogger2Game.sprx
+  obj 57 h=905 base=0x80107c000 size=0x654000 sane=1 own=0 ds=1 rela=0xffffff801a681128/1536 /VPUprebP0c/common/lib/libSceTtsEngine.sprx
+  obj 58 h=906 base=0x8016d0000 size=0xe0000 sane=1 own=0 ds=1 rela=0xffffff801a8319b0/2952 /VPUprebP0c/common/lib/libSceTextToSpeech2.sprx
+  obj 59 h=922 base=0x8017b0000 size=0x2c000 sane=1 own=0 ds=1 rela=0xffffc1692b28d248/1848 /VPUprebP0c/common/lib/libSceContentExport.sprx
+  obj 60 h=926 base=0x8017dc000 size=0x44000 sane=1 own=0 ds=1 rela=0xffffff8011cae1d0/2592 /VPUprebP0c/common/lib/libSceContentSearch.sprx
+  obj 61 h=932 base=0x801820000 size=0x28000 sane=1 own=0 ds=1 rela=0xffffc16d39fcae48/1656 /VPUprebP0c/common/lib/libSceContentDelete.sprx
+  obj 62 h=936 base=0x801848000 size=0x10000 sane=1 own=0 ds=1 rela=0xffffc16950b06b00/744 /VPUprebP0c/common/lib/libSceAudiodec.native.sprx
+  obj 63 h=937 base=0x801858000 size=0x44000 sane=1 own=0 ds=1 rela=0xffffc16907b05490/1128 /VPUprebP0c/common/lib/libSceIme.sprx
+  obj 64 h=942 base=0x80189c000 size=0x54000 sane=1 own=0 ds=1 rela=0xffffff80118eecb0/720 /VPUprebP0c/common/lib/libSceFont.native.sprx
+  obj 65 h=9149 base=0x8018f0000 size=0x18000 sane=1 own=0 ds=1 rela=0xffffc169038011e8/360 /VPUprebP0c/common/lib/libSceAcm.sprx
+  obj 66 h=968 base=0x801908000 size=0x20000 sane=1 own=0 ds=1 rela=0xffffc169500c9d10/2280 /VPUprebP0c/common/lib/libSceMetadataReaderWriter.sprx
+  obj 67 h=969 base=0x801928000 size=0x28000 sane=1 own=0 ds=1 rela=0xffffc16950119198/2016 /VPUprebP0c/common/lib/libSceJpegParser.sprx
+  obj 68 h=970 base=0x801950000 size=0x9c000 sane=1 own=0 ds=1 rela=0xffffff8011f45a40/3288 /VPUprebP0c/common/lib/libSceGvMp4Parser.sprx
+  obj 69 h=978 base=0x8019ec000 size=0x18000 sane=1 own=0 ds=1 rela=0xffffc1695016ce78/1560 /VPUprebP0c/common/lib/libScePngParser.sprx
+  obj 70 h=982 base=0x801a04000 size=0x1c000 sane=1 own=0 ds=1 rela=0xffffc169501a0e28/1512 /VPUprebP0c/common/lib/libSceGifParser.sprx
+  obj 71 h=983 base=0x801a20000 size=0x40000 sane=1 own=0 ds=1 rela=0xffffff801582ca68/984 /VPUprebP0c/common/lib/libSceWebmParserMdrw.sprx
+  obj 72 h=1010 base=0x801a60000 size=0x10000 sane=1 own=0 ds=1 rela=0xffffc1695012e750/552 /VPUprebP0c/common/lib/libSceJxrParser.sprx
+slots: 72 objects walked, 937 relocations read, 3 pad slot(s) found
+RESULT slots=3
+IMPORT scePadReadState address=0xa7ea780 original=0x8009fb080 protection=1
+IMPORT scePadGetControllerInformation address=0xa7ea788 original=0x8009fe620 protection=1
+IMPORT scePadSetVibration address=0xa7ea7a8 original=0x8009fd350 protection=1
+DONE games=1; no process writes performed

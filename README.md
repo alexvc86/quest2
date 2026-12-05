@@ -2,7 +2,7 @@
 
 Transmite vídeo y audio de una **PS5 (firmware 13.60)** directamente a un **Meta Quest 2**, sin PC en la ruta multimedia. El visor funciona como pantalla virtual gigante y todo se maneja con el **DualSense**, que sigue conectado a la consola.
 
-Estado (5 dic 2026): app Quest **0.3.2**, payload PS5 **0.2.2**. Detalle de pruebas, límites y pendientes en [ESTADO-PROYECTO.md](ESTADO-PROYECTO.md). Origen de modelos e imágenes en [assets/README.md](assets/README.md).
+Estado (5 dic 2026): app Quest **0.3.3**, payload PS5 **0.2.2**. Detalle de pruebas, límites y pendientes en [ESTADO-PROYECTO.md](ESTADO-PROYECTO.md). Origen de modelos e imágenes en [assets/README.md](assets/README.md).
 
 ## Cómo funciona
 
@@ -50,7 +50,7 @@ Alternativa con mandos Quest: A derecho recentra, stick derecho cambia tamaño, 
 Requisitos (Windows): JDK 17, Android SDK con NDK 27.2.12479018 y CMake 3.22.1, Gradle 8.9, LLVM 23 y [PS5 Payload SDK](https://github.com/ps5-payload-dev/pacbrew-repo) 0.50 en `tools/ps5-sdk/ps5-payload-sdk`, y `adb` en `tools/android/platform-tools`. `tools/` no está en el repositorio: colócalo a mano. Para regenerar el cine, Blender 5.1.
 
 ```powershell
-./scripts/build-android.ps1                        # APK  -> dist/QuestDirect-0.3.2.apk
+./scripts/build-android.ps1                        # APK  -> dist/QuestDirect-0.3.3.apk
 ./scripts/build-payload.ps1                        # ELF  -> dist/QuestDirect-0.2.2-ps5.elf
 ./scripts/install-android.ps1 -Device <serie|ip>   # instala y abre la app
 python scripts/build-cinema.py                     # regenera el modelo del cine (Blender)

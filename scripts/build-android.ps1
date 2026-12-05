@@ -5,5 +5,5 @@ $gradle = Get-ChildItem (Join-Path $env:USERPROFILE '.gradle/wrapper/dists/gradl
 if (-not $gradle) { throw 'Gradle 8.9 not found' }
 & $gradle -p (Join-Path $root 'android') --console=plain assembleDebug
 if ($LASTEXITCODE -ne 0) { throw 'Android build failed' }
-Copy-Item (Join-Path $root 'android/app/build/outputs/apk/debug/app-debug.apk') (Join-Path $root 'dist/QuestDirect-0.3.2.apk')
-Get-FileHash (Join-Path $root 'dist/QuestDirect-0.3.2.apk')
+Copy-Item (Join-Path $root 'android/app/build/outputs/apk/debug/app-debug.apk') (Join-Path $root 'dist/QuestDirect-0.3.3.apk')
+Get-FileHash (Join-Path $root 'dist/QuestDirect-0.3.3.apk')

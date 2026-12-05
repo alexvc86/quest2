@@ -3,11 +3,11 @@
 Actualizado: 5 de diciembre de 2026 (Europe/Madrid).
 Workspace: `C:\wamp64\www\quest2`.
 
-## Mejora 0.3.2 — 5 de diciembre de 2026 (pendiente de valoración visual)
+## Mejora 0.3.3 (0.3.2 retirada) — 5 de diciembre de 2026 (pendiente de valoración visual)
 
 Petición del usuario: luz dinámica como tira LED tras un televisor (imagen de referencia), cine más realista, usuario menos adelantado en las butacas y vídeo ajustado a la pantalla del cine.
 
-- **APK 0.3.2, versionCode 9**, compilada e instalada por USB; SHA256 `AD2A95B2500C2705793211072EC8E1215F9225128EC8D40741AD8353A07CB414`. Arranca y queda en primer plano; no se obtuvieron registros de OpenXR (visor probablemente sin colocar) ni captura, así que **no se ha verificado visualmente ni que los shaders compilen en el visor**.
+- **APK 0.3.3, versionCode 10**, compilada e instalada por USB; SHA256 `11E2CBF808ACD7788E2D5359BE33A6695F047BE335B9385D7F95F37ABE6F9BF0`. La 0.3.2 no arrancaba (se quedaba en los tres puntos de carga de Meta): el shader del entorno no compilaba (`back` fuera de ámbito). Corregido; en el visor, arranque, vídeo ~59,9 fps, luz con muestras (copia media 3,4 ms a ~12/s) y sin errores de shader en el registro. Aún sin valoración visual del usuario.
 - **Luz:** `PixelCopy` a 64×36 cada ~80 ms; 50 segmentos (arriba 16, abajo 16, lados 9) enviados con `nativeAmbientStrip`. El shader de halo interpola el color por posición a lo largo del borde, con brillo cercano y difuso; saturación 1,6 y suavizado más rápido. La sala usa el mismo color por borde y la media del fotograma. Coste de copia por medir (antes ~2,5 ms a 32×18, ahora 4× píxeles y 3× frecuencia).
 - **Cine rehecho** (`scripts/build-cinema.py`, 9.084 triángulos): gradas con huella de 1,1 m y desnivel de 0,34 m por fila, butacas a medida real, paredes con listones, cortinas, cabina y luces de escalón. Ojos a 1,2 m sobre el suelo, en butaca central; pantalla de 9,6 m a 7,5 m con marco. Constantes duplicadas en `cinema.h` (`kCinemaDistance`, `kCinemaScreenZ`): cambiarlas en ambos sitios. Render de referencia en `assets/source/cinema-preview.png`.
 - **Comportamiento en cine:** la capa de vídeo se coloca en la pantalla de la sala (`effWidth = tamaño × 7,5 / distancia`, +0,35 m de altura); en espacio y vacío todo sigue igual. El tamaño aparente no cambia respecto a antes con los mismos ajustes, pero ya no hay profundidad estereoscópica a 2,5 m: la pantalla está a 7,5 m.

@@ -34,9 +34,9 @@ struct Environment {
    if(settings.x<1.5&&(settings.x>.5||haloOnly==1)){
     vec4 inv=vec4(-screenRotation.xyz,screenRotation.w);
     vec3 o=rotateQ(inv,eye-screenCenter),d=rotateQ(inv,rd);
-    float t=-1.;vec2 p=vec2(0.);
+    float t=-1.;vec2 p=vec2(0.);float back=max(.18,settings.z*.06);
     if(curve>.001){
-     float radius=settings.z/(curve*1.6);float back=max(.18,settings.z*.06);vec2 oc=vec2(o.x,o.z-radius),dc=d.xz;
+     float radius=settings.z/(curve*1.6);vec2 oc=vec2(o.x,o.z-radius),dc=d.xz;
      float a=dot(dc,dc),b=dot(oc,dc),disc=b*b-a*(dot(oc,oc)-(radius+back)*(radius+back));
      if(disc>=0.&&a>.00001){t=(-b+sqrt(disc))/a;vec3 hit=o+t*d;p=vec2(atan(hit.x,radius-hit.z)*radius,hit.y);}
     }else if(d.z<-.00001){t=(-back-o.z)/d.z;p=(o+t*d).xy;}

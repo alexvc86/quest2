@@ -1,9 +1,0 @@
-[submodule "upstream/PBS-Payload"]
-	path = upstream/PBS-Payload
-	url = https://github.com/seregonwar/PBS-Payload.git
-[submodule "upstream/Glint"]
-	path = upstream/Glint
-	url = https://github.com/MiladRTX/Glint.git
-[submodule "upstream/ps5-gyroaim"]
-	path = upstream/ps5-gyroaim
-	url = https://github.com/jmelovich/ps5-gyroaim.git

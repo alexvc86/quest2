@@ -31,7 +31,7 @@ struct Environment {
     col=mix(vec3(.001,.002,.006),texture(sky,sphere).rgb*.65,seam*pole);
    }
    // Screen-space light pool on a plane just behind the compositor screen.
-   if(settings.x<1.5&&(settings.x>.5||haloOnly==1)){
+   if(settings.x>.5||haloOnly==1){
     vec4 inv=vec4(-screenRotation.xyz,screenRotation.w);
     vec3 o=rotateQ(inv,eye-screenCenter),d=rotateQ(inv,rd);
     float t=-1.;vec2 p=vec2(0.);float back=max(.18,settings.z*.06);

@@ -11,6 +11,15 @@ Workspace: `C:\wamp64\www\quest2`.
 - **Validación real completada:** el usuario confirmó recuperación automática tras reposo/reactivación («funciona perfecto»). Monitor de energía abierto correctamente; registros muestran estados 500 → 300 → 1000, limpieza sin propiedad incierta, espera de reactivación y renovación del listener. Hubo un segundo error de lectura tras reabrir, también recuperado automáticamente con limpieza segura; estado posterior: vídeo ~60 fps y audio activo. Evidencia: `host/diagnostics/2026-12-07/rest/validation/`. Validado un ciclo real; no equivale a una prueba prolongada de múltiples ciclos.
 - Este apartado prevalece sobre el estado de recuperación pendiente descrito en los registros históricos inferiores. Las modificaciones visuales de la APK se documentan aparte.
 
+## Mejora 0.4.0 — 7 de diciembre de 2026
+
+- **App 0.4.0 (versionCode 11)**, SHA256 `30873FFCA1B4806BBC4E23D4F717241DF152E489185FD115A5348DA5B5FFCBC6`; **payload 0.3.3**, SHA256 `BE6A4DAA2A7ED63812432D815DEC2F707F6B72F9E7A642C47E5FB6DDD17414B6`.
+- **IP automática:** la app guarda la última PS5 encontrada; si no responde (conexión rechazada, sin ruta o tiempo agotado) escanea el /24 del Quest buscando `/config.json` en el puerto 7520 y se reconecta sola, también el canal de control. Probado en el visor arrancando con `--es server 192.168.1.250:7520` (errónea): encontró `192.168.1.137` en ~1 s y siguió a ~60 fps. No requiere cambios en el payload. Limitación: solo /24, y la PS5 debe estar en la misma subred.
+- **Reconexión y mensajes:** el bucle de reintento ya existía; ahora la pantalla de estado explica «Sin respuesta de la PS5 (IP)… ¿encendida y con QuestDirect cargado?» y «Buscando la PS5».
+- **Vacío:** ahora también muestra la luz dinámica (antes solo cine y espacio).
+- **Autoría:** desarrollador Alexvc en README, autor de git y mensaje de carga del payload («QuestDirect - Made by Alexvc / Based on PBS by Seregonwar»; se conserva el crédito a PBS). `upstream/` ya no se versiona (ignorada; GPL-3.0-or-later de los helpers de ps5-gyroaim se menciona en el README).
+- El payload 0.3.3 incluye además el arreglo de modo reposo del commit `c9574df` (fuentes en `upstream/PBS-Payload`, no versionadas aquí). No probado en consola: hay que cargarlo desde Payload Manager.
+
 ## Mejora 0.3.3 (0.3.2 retirada) — 5 de diciembre de 2026 (pendiente de valoración visual)
 
 Petición del usuario: luz dinámica como tira LED tras un televisor (imagen de referencia), cine más realista, usuario menos adelantado en las butacas y vídeo ajustado a la pantalla del cine.

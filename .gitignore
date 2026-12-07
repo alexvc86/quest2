@@ -15,3 +15,6 @@ build/
 local.properties
 .idea/
 *.iml
+
+# Proyectos de referencia (se clonan aparte)
+upstream/

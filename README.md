@@ -1,8 +1,10 @@
 # PS5-QuestDirect
 
+Desarrollador: **Alexvc**.
+
 Transmite vídeo y audio de una **PS5 (firmware 13.60)** directamente a un **Meta Quest 2**, sin PC en la ruta multimedia. El visor funciona como pantalla virtual gigante y todo se maneja con el **DualSense**, que sigue conectado a la consola.
 
-Estado (7 dic 2026): app Quest **0.3.3**; payload PS5 **0.3.2** instalado, con pruebas nativas superadas y recuperación automática validada en un ciclo real de reposo/reactivación en PS5. Detalle de pruebas, límites y pendientes en [ESTADO-PROYECTO.md](ESTADO-PROYECTO.md). Origen de modelos e imágenes en [assets/README.md](assets/README.md).
+Estado (7 dic 2026): app Quest **0.4.0**; payload PS5 **0.3.2** instalado, con pruebas nativas superadas y recuperación automática validada en un ciclo real de reposo/reactivación en PS5. Detalle de pruebas, límites y pendientes en [ESTADO-PROYECTO.md](ESTADO-PROYECTO.md). Origen de modelos e imágenes en [assets/README.md](assets/README.md).
 
 ## Cómo funciona
 
@@ -23,7 +25,7 @@ PS5 (payload .elf)                               Quest 2 (app com.questdirect.ap
 
 ## Uso
 
-1. Con el juego abierto en la PS5, carga `QuestDirect-0.2.2-ps5.elf` desde Payload Manager (carga uno solo; no cargues PBS ni Glint a la vez).
+1. Con el juego abierto en la PS5, carga `QuestDirect-0.3.3-ps5.elf` desde Payload Manager (carga uno solo; no cargues PBS ni Glint a la vez).
 2. Abre **QuestDirect** en el Quest 2 (Biblioteca → Orígenes desconocidos). El vídeo y el audio arrancan solos.
 3. Si el visor pide definir el límite de seguridad, complétalo y vuelve a la app.
 
@@ -50,8 +52,8 @@ Alternativa con mandos Quest: A derecho recentra, stick derecho cambia tamaño, 
 Requisitos (Windows): JDK 17, Android SDK con NDK 27.2.12479018 y CMake 3.22.1, Gradle 8.9, LLVM 23 y [PS5 Payload SDK](https://github.com/ps5-payload-dev/pacbrew-repo) 0.50 en `tools/ps5-sdk/ps5-payload-sdk`, y `adb` en `tools/android/platform-tools`. `tools/` no está en el repositorio: colócalo a mano. Para regenerar el cine, Blender 5.1.
 
 ```powershell
-./scripts/build-android.ps1                        # APK  -> dist/QuestDirect-0.3.3.apk
-./scripts/build-payload.ps1                        # ELF  -> dist/QuestDirect-0.2.2-ps5.elf
+./scripts/build-android.ps1                        # APK  -> dist/QuestDirect-0.4.0.apk
+./scripts/build-payload.ps1                        # ELF  -> dist/QuestDirect-0.3.3-ps5.elf
 ./scripts/install-android.ps1 -Device <serie|ip>   # instala y abre la app
 python scripts/build-cinema.py                     # regenera el modelo del cine (Blender)
 python scripts/check-ambient.py                    # prueba los ambientes en el visor
@@ -73,11 +75,10 @@ Conecta el visor por USB y acepta «Permitir depuración USB». Para Wi-Fi: `adb
 | `assets/` | Fuentes de Blender y procedencia de imágenes |
 | `scripts/` | Compilación, instalación y comprobaciones |
 | `tests/` | Pruebas nativas (menú, control, stub), se ejecutan en el Quest |
-| `upstream/` | PBS-Payload, Glint y ps5-gyroaim, con sus licencias |
 
-## Licencias y avisos
+## Proyectos de referencia (no incluidos en este repositorio)
 
-`upstream/` conserva los avisos originales. Los helpers de ps5-gyroaim/PoorDS4 son GPL-3.0-or-later. La nebulosa es arte generado, no una fotografía astronómica.
+El payload parte de [PBS-Payload](https://github.com/seregonwar/PBS-Payload) (con ideas de [Glint](https://github.com/MiladRTX/Glint)) y reutiliza helpers de [ps5-gyroaim](https://github.com/jmelovich/ps5-gyroaim)/PoorDS4, con licencia **GPL-3.0-or-later**: respeta sus avisos si distribuyes el payload. Para recompilar el payload hay que clonarlos en `upstream/` (ignorada por git); el repositorio solo versiona lo propio. La nebulosa es arte generado, no una fotografía astronómica.
 
 ## Pendiente
 

@@ -45,7 +45,7 @@ public final class MainActivity extends Activity {
   android.content.SharedPreferences p=getSharedPreferences("screen",0);
   float[] values={p.getFloat("width",3.2f),p.getFloat("distance",2.5f),p.getFloat("height",0),p.getFloat("curve",0),p.getFloat("volume",.7f),p.getFloat("environment",0),p.getFloat("intensity",.45f),p.getFloat("lightMode",0),p.getFloat("hue",.60f)};
   float[] defaults={3.2f,2.5f,0,0,.7f,0,.45f,0,.60f};for(int i=0;i<values.length;i++)if(!Float.isFinite(values[i]))values[i]=defaults[i];
-  dynamicLight=values[5]<1.5f&&values[6]>0&&values[7]<.5f;
+  dynamicLight=values[6]>0&&values[7]<.5f;
   volume=Float.isFinite(values[4])?Math.max(0,Math.min(1,values[4])):.7f;return values;
  }
  public long pollControl(boolean focused){
@@ -55,7 +55,7 @@ public final class MainActivity extends Activity {
  public void closeMenu(){closeEpoch++;}
  public void drawMenu(Surface surface,int selected,float width,float distance,float height,float curve,float gain,float environment,float intensity,float mode,float hue){
   volume=gain;
-  dynamicLight=environment<1.5f&&intensity>0&&mode<.5f;
+  dynamicLight=intensity>0&&mode<.5f;
   getSharedPreferences("screen",0).edit().putFloat("width",width).putFloat("distance",distance).putFloat("height",height).putFloat("curve",curve).putFloat("volume",gain).putFloat("environment",environment).putFloat("intensity",intensity).putFloat("lightMode",mode).putFloat("hue",hue).apply();
   Canvas c=null;
   try{
@@ -66,9 +66,9 @@ public final class MainActivity extends Activity {
   int session=(int)(System.nanoTime()&0x7fffffff);if(session==0)session=1;int seq=0;int lastAttached=-1;
   while(controlAlive){
    try(DatagramSocket socket=new DatagramSocket()){
-    controlSocket=socket;socket.connect(InetAddress.getByName(new URL(baseUrl).getHost()),7531);socket.setSoTimeout(150);
+    final String host=hostOf();controlSocket=socket;socket.connect(InetAddress.getByName(host),7531);socket.setSoTimeout(150);
     byte[] buffer=new byte[128];
-    while(controlAlive){
+    while(controlAlive&&host.equals(hostOf())){
      long tick=controlTick;
      if(tick==0||SystemClock.elapsedRealtime()-tick>250){controlValue=0;controlReceived=0;SystemClock.sleep(30);continue;}
      seq++;if(seq<=0)seq=1;
@@ -91,13 +91,16 @@ public final class MainActivity extends Activity {
  }
 
  private volatile Streams streams;
- private String baseUrl="http://192.168.1.137:7520";
+ private volatile String baseUrl="http://192.168.1.137:7520";
+ private String hostOf(){try{return new URL(baseUrl).getHost();}catch(MalformedURLException e){return "";}}
  @Override public void onCreate(Bundle state){
   super.onCreate(state);
   getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
   setVolumeControlStream(AudioManager.STREAM_MUSIC);
   String address=getIntent().getStringExtra("server");
+  String saved=getSharedPreferences("screen",0).getString("host","");
   if(address!=null&&address.matches("[0-9.]+:[0-9]{1,5}"))baseUrl="http://"+address;
+  else if(saved.matches("[0-9.]+"))baseUrl="http://"+saved+":7520"; // last PS5 found; rediscovered if it stops answering
   setContentView(new SurfaceView(this));
   ambientThread.start();ambientHandler=new android.os.Handler(ambientThread.getLooper());
   controlThread=new Thread(this::controlLoop,"QuestDirect-Control");controlThread.start();
@@ -169,6 +172,40 @@ public final class MainActivity extends Activity {
     byte[] buffer=new byte[2048];int n;while((n=in.read(buffer))!=-1){if(out.size()+n>65536)throw new IOException("Config too large");out.write(buffer,0,n);}return new JSONObject(out.toString("UTF-8"));
    }finally{close(c);}
   }
+  final AtomicBoolean scanning=new AtomicBoolean();volatile long lastScan=0;
+  boolean unreachable(Exception e){return e instanceof ConnectException||e instanceof SocketTimeoutException||e instanceof NoRouteToHostException||e instanceof UnknownHostException;}
+  String friendly(Exception e){return unreachable(e)?"Sin respuesta de la PS5 ("+hostOf()+"). ¿Está encendida y con QuestDirect cargado?":(e.getMessage()==null?e.toString():e.getMessage());}
+  // The payload is not modified: look for the host answering /config.json on port 7520 in the Quest's /24.
+  String scanNetwork(){
+   String own=null;
+   try{for(NetworkInterface ni:java.util.Collections.list(NetworkInterface.getNetworkInterfaces()))if(ni.getName().startsWith("wlan")&&ni.isUp())for(InterfaceAddress a:ni.getInterfaceAddresses())if(a.getAddress() instanceof Inet4Address)own=a.getAddress().getHostAddress();}catch(SocketException e){return null;}
+   if(own==null)return null;
+   final String base=own.substring(0,own.lastIndexOf('.')+1),self=own;
+   java.util.concurrent.ExecutorService pool=java.util.concurrent.Executors.newFixedThreadPool(48);
+   java.util.concurrent.ExecutorCompletionService<String> done=new java.util.concurrent.ExecutorCompletionService<>(pool);
+   try{
+    int n=0;for(int i=1;i<255;i++){final String ip=base+i;if(ip.equals(self))continue;n++;done.submit(()->isPs5(ip)?ip:null);}
+    for(int i=0;i<n&&alive;i++){String ip=done.take().get();if(ip!=null)return ip;}
+   }catch(Exception e){Log.w(TAG,"Network scan",e);}finally{pool.shutdownNow();}
+   return null;
+  }
+  boolean isPs5(String ip){
+   try(Socket probe=new Socket()){probe.connect(new InetSocketAddress(ip,7520),400);}catch(IOException e){return false;}
+   HttpURLConnection c=null;
+   try{c=(HttpURLConnection)new URL("http://"+ip+":7520/config.json").openConnection();c.setConnectTimeout(1500);c.setReadTimeout(1500);
+    if(c.getResponseCode()!=200)return false;
+    try(InputStream in=c.getInputStream()){byte[] b=new byte[4096];int n=in.read(b);return n>0&&new JSONObject(new String(b,0,Math.min(n,4096),"UTF-8")).has("sps");}
+   }catch(Exception e){return false;}finally{if(c!=null)c.disconnect();}
+  }
+  void findPs5(Exception e){
+   if(!unreachable(e)||SystemClock.elapsedRealtime()-lastScan<6000||!scanning.compareAndSet(false,true))return;
+   try{
+    draw("Buscando la PS5","Explorando la red local...","Debe estar encendida y con QuestDirect cargado");
+    String found=scanNetwork();
+    if(found!=null&&!found.equals(hostOf())){baseUrl="http://"+found+":7520";getSharedPreferences("screen",0).edit().putString("host",found).apply();Log.i(TAG,"PS5 found at "+found);draw("PS5 encontrada",found,"Conectando...");}
+    else if(found==null)Log.w(TAG,"PS5 not found on the local network");
+   }finally{lastScan=SystemClock.elapsedRealtime();scanning.set(false);}
+  }
   void retry(){for(int i=0;i<10&&alive;i++)SystemClock.sleep(100);}
   void videoLoop(){
    Process.setThreadPriority(Process.THREAD_PRIORITY_DISPLAY);
@@ -214,7 +251,7 @@ public final class MainActivity extends Activity {
        ByteBuffer buffer=codec.getInputBuffer(index);if(buffer==null||buffer.capacity()<length)throw new IOException("Decoder input capacity");buffer.clear();buffer.put(packet,0,length);codec.queueInputBuffer(index,0,length,unwrapped*1000000L/90000,0);
       }
      }
-    }catch(Exception e){if(alive){Log.e(TAG,"Video reconnect",e);nativeVideoReady(false);draw("Reconectando video",e.getMessage()==null?e.toString():e.getMessage(),"Comprueba que QuestDirect siga activo en PS5");}}
+    }catch(Exception e){if(alive){Log.e(TAG,"Video reconnect",e);nativeVideoReady(false);draw("Reconectando video",friendly(e),"Comprueba que QuestDirect siga activo en PS5");findPs5(e);}}
     finally{close(connection);drain.set(false);join(output);if(codec!=null){if(started)try{codec.stop();}catch(Exception ignored){}codec.release();}nativeVideoReady(false);}
     if(alive)retry();
    }
@@ -239,7 +276,7 @@ public final class MainActivity extends Activity {
        int offset=0;while(alive&&offset<count){int written=track.write(samples,offset,count-offset,AudioTrack.WRITE_BLOCKING);if(written<=0)throw new IOException("Audio write "+written);offset+=written;}audioPackets++;
       }
      }
-    }catch(Exception e){if(alive)Log.e(TAG,"Audio reconnect",e);}
+    }catch(Exception e){if(alive){Log.e(TAG,"Audio reconnect",e);findPs5(e);}}
     finally{close(connection);if(track!=null){try{track.pause();track.flush();}catch(Exception ignored){}track.release();}}
     if(alive)retry();
    }

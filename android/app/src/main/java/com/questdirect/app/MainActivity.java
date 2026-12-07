@@ -143,7 +143,7 @@ public final class MainActivity extends Activity {
      nativeAmbientStrip(strip);sampleFailures=0;
      sampleElapsed+=SystemClock.elapsedRealtime()-started;sampleCount++;if(sampleCount%240==0)Log.i(TAG,"Ambient samples="+sampleCount+" mean copy ms="+(sampleElapsed/(double)sampleCount)+" top0="+Integer.toHexString(strip[0])+" left0="+Integer.toHexString(strip[32])+" right0="+Integer.toHexString(strip[41]));
     }else{if(sampleFailures++%20==0)Log.w(TAG,"Ambient PixelCopy result="+result);java.util.Arrays.fill(strip,0x2858a8);nativeAmbientStrip(strip);}
-    ambientHandler.postDelayed(this::sampleColor,sampleFailures>4?1000:80);
+    ambientHandler.postDelayed(this::sampleColor,sampleFailures>4?1000:160);
    },ambientHandler);}catch(IllegalArgumentException e){if(sampleFailures++%20==0)Log.w(TAG,"Ambient surface unavailable",e);ambientHandler.postDelayed(this::sampleColor,1000);}
   }
   int averageRegion(int x0,int y0,int x1,int y1){
@@ -162,7 +162,7 @@ public final class MainActivity extends Activity {
    if(!alive)throw new IOException("Stopped");
    HttpURLConnection c=(HttpURLConnection)new URL(baseUrl+path).openConnection();
    c.setConnectTimeout(4000);c.setReadTimeout(4000);c.setUseCaches(false);c.setRequestProperty("Connection","close");connections.add(c);
-   try{if(!alive)throw new IOException("Stopped");if(c.getResponseCode()!=200)throw new IOException("HTTP "+c.getResponseCode());return c;}
+   try{if(!alive)throw new IOException("Stopped");if(c.getResponseCode()!=200)throw new IOException("HTTP "+c.getResponseCode());offline.set(0);return c;}
    catch(IOException e){close(c);throw e;}
   }
   void close(HttpURLConnection c){if(c!=null){connections.remove(c);c.disconnect();}}
@@ -172,9 +172,9 @@ public final class MainActivity extends Activity {
     byte[] buffer=new byte[2048];int n;while((n=in.read(buffer))!=-1){if(out.size()+n>65536)throw new IOException("Config too large");out.write(buffer,0,n);}return new JSONObject(out.toString("UTF-8"));
    }finally{close(c);}
   }
-  final AtomicBoolean scanning=new AtomicBoolean();volatile long lastScan=0;
+  final AtomicBoolean scanning=new AtomicBoolean();volatile long lastScan=0;final java.util.concurrent.atomic.AtomicInteger offline=new java.util.concurrent.atomic.AtomicInteger();
   boolean unreachable(Exception e){return e instanceof ConnectException||e instanceof SocketTimeoutException||e instanceof NoRouteToHostException||e instanceof UnknownHostException;}
-  String friendly(Exception e){return unreachable(e)?"Sin respuesta de la PS5 ("+hostOf()+"). ¿Está encendida y con QuestDirect cargado?":(e.getMessage()==null?e.toString():e.getMessage());}
+  String friendly(Exception e){return unreachable(e)?"Sin respuesta de la PS5 ("+hostOf()+"). ¿Está encendida y con QuestDirect cargado? Tras el modo reposo hay que volver a cargar el payload.":(e.getMessage()==null?e.toString():e.getMessage());}
   // The payload is not modified: look for the host answering /config.json on port 7520 in the Quest's /24.
   String scanNetwork(){
    String own=null;
@@ -197,14 +197,19 @@ public final class MainActivity extends Activity {
     try(InputStream in=c.getInputStream()){byte[] b=new byte[4096];int n=in.read(b);return n>0&&new JSONObject(new String(b,0,Math.min(n,4096),"UTF-8")).has("sps");}
    }catch(Exception e){return false;}finally{if(c!=null)c.disconnect();}
   }
+  // Scans only after ~12 s of failed connections, at most every 30 s and off the reconnect threads, so it never delays a retry.
   void findPs5(Exception e){
-   if(!unreachable(e)||SystemClock.elapsedRealtime()-lastScan<6000||!scanning.compareAndSet(false,true))return;
-   try{
-    draw("Buscando la PS5","Explorando la red local...","Debe estar encendida y con QuestDirect cargado");
-    String found=scanNetwork();
-    if(found!=null&&!found.equals(hostOf())){baseUrl="http://"+found+":7520";getSharedPreferences("screen",0).edit().putString("host",found).apply();Log.i(TAG,"PS5 found at "+found);draw("PS5 encontrada",found,"Conectando...");}
-    else if(found==null)Log.w(TAG,"PS5 not found on the local network");
-   }finally{lastScan=SystemClock.elapsedRealtime();scanning.set(false);}
+   if(!unreachable(e)){offline.set(0);return;}
+   if(offline.incrementAndGet()<12||SystemClock.elapsedRealtime()-lastScan<30000||!scanning.compareAndSet(false,true))return;
+   Thread scan=new Thread(()->{
+    try{
+     draw("Buscando la PS5","Explorando la red local...","Debe estar encendida y con QuestDirect cargado");
+     String found=scanNetwork();
+     if(found!=null&&!found.equals(hostOf())){baseUrl="http://"+found+":7520";getSharedPreferences("screen",0).edit().putString("host",found).apply();Log.i(TAG,"PS5 found at "+found);draw("PS5 encontrada",found,"Conectando...");}
+     else if(found==null)Log.w(TAG,"PS5 not found on the local network");
+    }finally{lastScan=SystemClock.elapsedRealtime();scanning.set(false);}
+   },"QuestDirect-Scan");
+   scan.setDaemon(true);scan.start();
   }
   void retry(){for(int i=0;i<10&&alive;i++)SystemClock.sleep(100);}
   void videoLoop(){

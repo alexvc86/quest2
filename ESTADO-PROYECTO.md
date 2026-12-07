@@ -11,6 +11,15 @@ Workspace: `C:\wamp64\www\quest2`.
 - **Validación real completada:** el usuario confirmó recuperación automática tras reposo/reactivación («funciona perfecto»). Monitor de energía abierto correctamente; registros muestran estados 500 → 300 → 1000, limpieza sin propiedad incierta, espera de reactivación y renovación del listener. Hubo un segundo error de lectura tras reabrir, también recuperado automáticamente con limpieza segura; estado posterior: vídeo ~60 fps y audio activo. Evidencia: `host/diagnostics/2026-12-07/rest/validation/`. Validado un ciclo real; no equivale a una prueba prolongada de múltiples ciclos.
 - Este apartado prevalece sobre el estado de recuperación pendiente descrito en los registros históricos inferiores. Las modificaciones visuales de la APK se documentan aparte.
 
+## Diagnóstico y 0.4.1 — 7 de diciembre de 2026
+
+Informe del usuario: muchos cortes y reconexión lenta; tras el modo reposo no volvió a conectar.
+
+- **Evidencia (registros PS5 `/data/pbs/`):** en ~33 min hubo 4 paradas de captura (`ReadVideo` 0x81950009, «no frame for 2 s») a los 433 s, 720 s, 1080 s y 1950 s. Cada una obliga al payload a cerrar y reabrir la captura con una espera mínima de 10 s (`recovery grace`), de ahí el corte de ≥12 s. Es el mismo error del incidente de ~41 min anterior (0.2.x); la causa de fondo en la consola sigue sin demostrar.
+- **Reposo:** al entrar en reposo (`Power state=500`) el payload intenta liberar la captura; `Stop/Close` no responden, queda `cleanup incomplete` y el payload sale (exit 1). **Tras el reposo hay que volver a cargar el payload**. La app no puede arreglarlo: el puerto 7520 queda cerrado.
+- **App 0.4.1 (versionCode 12), SHA256 `33CB2045D8C4A78215A30472E93F7C61A33804FA20BCA9719BF2CBA1B7F6FD93`:** el escaneo de red de la 0.4.0 bloqueaba el hilo de reconexión ~2 s y lanzaba 254 conexiones a cada fallo; ahora solo empieza tras ~12 fallos seguidos, como mucho cada 30 s y en un hilo aparte. La luz dinámica muestrea a ~6/s (antes ~12/s) para reducir la carga sobre la superficie del decodificador. **Sospecha, no demostrada:** no hay registros del Quest durante los cortes (el buffer solo guarda ~2 min). Prueba pendiente: sesión larga con luz apagada (intensidad 0) frente a otra con luz, guardando `adb logcat` durante los cortes.
+- Acortar el `recovery grace` de 10 s en `upstream/PBS-Payload` reduciría el corte, pero no se ha probado y es el mecanismo que protege la limpieza: no tocado.
+
 ## Mejora 0.4.0 — 7 de diciembre de 2026
 
 - **App 0.4.0 (versionCode 11)**, SHA256 `30873FFCA1B4806BBC4E23D4F717241DF152E489185FD115A5348DA5B5FFCBC6`; **payload 0.3.3**, SHA256 `BE6A4DAA2A7ED63812432D815DEC2F707F6B72F9E7A642C47E5FB6DDD17414B6`.

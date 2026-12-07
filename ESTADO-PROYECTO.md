@@ -1,7 +1,15 @@
 # QuestDirect — estado y punto de reanudación
 
-Actualizado: 5 de diciembre de 2026 (Europe/Madrid).
+Actualizado: 7 de diciembre de 2026 (Europe/Madrid).
 Workspace: `C:\wamp64\www\quest2`.
+
+## Payload PS5 0.3.2 — recuperación tras reposo (7 de diciembre)
+
+- Compilado y subido a `/data/pldmgr/payloads/local/questdirect-0.3.2/QuestDirect-0.3.2-ps5.elf`; descarga verificada: 1.370.448 bytes, SHA256 `84CA878EFD7473DDDDDC1B2202DE44B7909CF5DAD4D97598117497B0B6F7EE14`. Es el payload unificado; no cambia la APK.
+- Los registros confirmaron reapertura durante la entrada en reposo, seguida de una lectura remota sin respuesta y salida del servicio. Se añadió vigilancia de `SceSystemStateMgrInfo`, espera de 10 segundos continuos en estado activo, conservación de respuestas parciales sin repetir llamadas remotas y renovación del listener HTTP tras limpieza segura. Se conserva la prohibición de reabrir cuando la captura tiene propiedad incierta.
+- Cuatro pruebas nativas ejecutadas en Quest por `scripts/test-rest.ps1`: política de reposo, respuestas remotas parciales/timeout/EOF, reapertura HTTP y parada explícita, y limpieza de captura. Todas pasaron. Evidencia: `host/diagnostics/2026-12-07/rest/tests.log` y `build.log`.
+- **Validación real completada:** el usuario confirmó recuperación automática tras reposo/reactivación («funciona perfecto»). Monitor de energía abierto correctamente; registros muestran estados 500 → 300 → 1000, limpieza sin propiedad incierta, espera de reactivación y renovación del listener. Hubo un segundo error de lectura tras reabrir, también recuperado automáticamente con limpieza segura; estado posterior: vídeo ~60 fps y audio activo. Evidencia: `host/diagnostics/2026-12-07/rest/validation/`. Validado un ciclo real; no equivale a una prueba prolongada de múltiples ciclos.
+- Este apartado prevalece sobre el estado de recuperación pendiente descrito en los registros históricos inferiores. Las modificaciones visuales de la APK se documentan aparte.
 
 ## Mejora 0.3.3 (0.3.2 retirada) — 5 de diciembre de 2026 (pendiente de valoración visual)
 
@@ -26,7 +34,7 @@ Esta sección prevalece sobre los registros históricos inferiores.
 - **Espacio:** panorámica de nebulosa creada con `image_gen` integrada a partir de la referencia estética del usuario; textura estable con mipmaps y filtrado trilineal, sin puntos estelares procedurales ni animación. Asset `android/app/src/main/assets/nebula-v1.png`. Prompt y procedencia en `assets/README.md`.
 - **Vacío:** fondo negro, sin luz ambiental. Los tres modos se cambian desde el DualSense.
 - **Luz dinámica:** PixelCopy asíncrono de la superficie MediaCodec a 32×18, hasta cuatro muestras por segundo; colores separados de izquierda/arriba/derecha/abajo, media cuadrática, realce moderado de tonos medios y transición suave. Resplandor detrás de la pantalla adaptado a su curvatura y reflejo difuso sobre la sala 3D. No se sustituyó el camino de vídeo directo por una copia de fotogramas completos en la app; el coste interno de PixelCopy se mide, no se presupone nulo.
-- La primera propuesta 0.3.0 fue corregida tras el comentario del usuario: cine demasiado parecido a una caja, luz poco perceptible y estrellas con titileo molesto. 0.3.1 reemplaza la caja y los puntos procedurales y refuerza/separa la luz por bordes. Falta aún registrar valoración visual del usuario de esta revisión concreta.
+- La primera propuesta 0.3.0 fue corregida tras el comentario del usuario: cine demasiado parecido a una caja, luz poco perceptible y estrellas con titileo molesto. 0.3.1 reemplaza la caja y los puntos procedurales y refuerza/separa la luz por bordes. El usuario confirmó después que la luz ya se aprecia y la nebulosa se ve estable.
 
 ### Comprobaciones y límites
 
@@ -35,9 +43,9 @@ Esta sección prevalece sobre los registros históricos inferiores.
 - 0.3.1 arrancó el modelo, textura y shaders en Quest, con audio y vídeo reales. `scripts/check-ambient.py` probó cine dinámico curvo, espacio fijo, vacío plano y cine fijo plano, guardó capturas/registros y restauró **exactamente** los bytes originales de preferencias mediante `exec-out`. La primera ejecución con `adb shell cat` generó una falsa diferencia de saltos de línea, ya corregida; los valores no se perdieron.
 - Resultados breves 0.3.1: vídeo estable alrededor de 59,9 fps; compositor normalmente 72/72, Stale=0 en las muestras revisadas. Cine: App ~3,7 ms, CPU&GPU ~6,0–6,3 ms con overlay del sistema presente. Espacio: App ~2,5–2,8 ms. PixelCopy: 120 muestras, media ~2,525 ms; colores de cuatro zonas distintos confirmados en registro. No son medidas de latencia extremo a extremo ni garantía térmica para sesiones largas.
 - Evidencia: `host/diagnostics/2026-12-05/ambient/0.3.1-runtime/`, builds en la carpeta superior, render fuente de Blender en `assets/source/cinema-preview.png`. Las capturas automáticas muestran inclinación del visor y passthrough/Guardian del sistema, por lo que la valoración estética final requiere usarlo puesto. La app no modifica Guardian automáticamente.
-- Pendientes: valoración visual de la 0.3.1, comodidad al mover la cabeza, ajuste fino de iluminación si procede; prueba prolongada que supere el corte histórico de ~41 minutos y validación real de recuperación. No se declara resuelto definitivamente aquel incidente por estas pruebas breves.
+- Pendientes: estabilidad prolongada y validación real de recuperación. El 7 de diciembre el usuario reportó pérdida de transmisión tras reposo/reanudación de PS5. Se obtuvieron registros en `host/diagnostics/2026-12-07/rest/`: la sesión limpió y reabrió correctamente tras tres errores ReadVideo 0x81950009; en el cuarto intento, unos segundos después de reabrir, ReadVideo no respondió y la sesión terminó al no poder confirmar el cierre. La app Quest no puede reconectar a un servidor que ha terminado. Se está revisando la detección de reposo y el momento de reapertura; todavía no está corregido.
 
-**Punto de reanudación:** 0.3.1 instalada y abierta, preferencias del usuario restauradas. Recoger su valoración del cine 3D, nebulosa y luz dinámica; no volver a implementar la propuesta inicial ni tocar PS5 sin una razón nueva.
+**Punto de reanudación:** ambientación 0.3.1 validada visualmente por el usuario. Tarea activa: corregir la pérdida de transmisión tras reposo de PS5 con registros reales; conservar el payload unificado y no forzar reaperturas cuando una llamada remota siga en estado incierto.
 
 ## Registro anterior a la ambientación — 5 de diciembre de 2026
 

@@ -2,7 +2,7 @@
 
 Transmite vídeo y audio de una **PS5 (firmware 13.60)** directamente a un **Meta Quest 2**, sin PC en la ruta multimedia. El visor funciona como pantalla virtual gigante y todo se maneja con el **DualSense**, que sigue conectado a la consola.
 
-Estado (5 dic 2026): app Quest **0.3.3**, payload PS5 **0.2.2**. Detalle de pruebas, límites y pendientes en [ESTADO-PROYECTO.md](ESTADO-PROYECTO.md). Origen de modelos e imágenes en [assets/README.md](assets/README.md).
+Estado (7 dic 2026): app Quest **0.3.3**; payload PS5 **0.3.2** instalado, con pruebas nativas superadas y recuperación automática validada en un ciclo real de reposo/reactivación en PS5. Detalle de pruebas, límites y pendientes en [ESTADO-PROYECTO.md](ESTADO-PROYECTO.md). Origen de modelos e imágenes en [assets/README.md](assets/README.md).
 
 ## Cómo funciona
 

@@ -93,6 +93,17 @@ public final class MainActivity extends Activity {
  private volatile Streams streams;
  private volatile String baseUrl="http://192.168.1.137:7520";
  private String hostOf(){try{return new URL(baseUrl).getHost();}catch(MalformedURLException e){return "";}}
+ private synchronized void recordFailure(String channel,Exception error){
+  // Bounded private history survives logcat rotation and app restarts.
+  File current=new File(getFilesDir(),"stream-errors.log"),previous=new File(getFilesDir(),"stream-errors.previous.log");
+  try{
+   if(current.length()>131072){if(previous.exists()&&!previous.delete())return;if(!current.renameTo(previous))return;}
+   try(PrintWriter out=new PrintWriter(new OutputStreamWriter(new FileOutputStream(current,true),java.nio.charset.StandardCharsets.UTF_8))){
+    out.println("time="+System.currentTimeMillis()+" uptime="+SystemClock.elapsedRealtime()+" app=0.4.2 channel="+channel+" server="+baseUrl);
+    error.printStackTrace(out);
+   }
+  }catch(IOException e){Log.w(TAG,"Cannot save stream diagnostics",e);}
+ }
  @Override public void onCreate(Bundle state){
   super.onCreate(state);
   getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
@@ -122,8 +133,9 @@ public final class MainActivity extends Activity {
   final Set<HttpURLConnection> connections=ConcurrentHashMap.newKeySet();
   volatile boolean alive=true;
   Thread videoThread,audioThread;
-  volatile long decoded=0,audioPackets=0;
-  // 64x36 copy, ~12 requests/second, never on XR/decode threads. Edge bands become 50 LED segments:
+  volatile long decoded=0,audioPackets=0,lastRendered=0;
+  long sampledFrame=-1;
+  // 64x36 copy, at most ~6 requests/second, never on XR/decode threads. Edge bands become 50 LED segments:
   // top 16, bottom 16 (left to right), left 9, right 9 (top to bottom).
   static final int SW=64,SH=36;
   final android.graphics.Bitmap colorSample=android.graphics.Bitmap.createBitmap(SW,SH,android.graphics.Bitmap.Config.ARGB_8888);
@@ -132,7 +144,8 @@ public final class MainActivity extends Activity {
   int sampleFailures=0;long sampleCount=0,sampleElapsed=0;
   void sampleColor(){
    if(!alive||streams!=this)return;
-   if(!dynamicLight||decoded==0){ambientHandler.postDelayed(this::sampleColor,250);return;}
+   if(!dynamicLight||decoded==sampledFrame||lastRendered==0||SystemClock.elapsedRealtime()-lastRendered>500){ambientHandler.postDelayed(this::sampleColor,250);return;}
+   sampledFrame=decoded;
    long started=SystemClock.elapsedRealtime();
    try{android.view.PixelCopy.request(video,colorSample,result->{
     if(!alive||streams!=this)return;
@@ -174,7 +187,7 @@ public final class MainActivity extends Activity {
   }
   final AtomicBoolean scanning=new AtomicBoolean();volatile long lastScan=0;final java.util.concurrent.atomic.AtomicInteger offline=new java.util.concurrent.atomic.AtomicInteger();
   boolean unreachable(Exception e){return e instanceof ConnectException||e instanceof SocketTimeoutException||e instanceof NoRouteToHostException||e instanceof UnknownHostException;}
-  String friendly(Exception e){return unreachable(e)?"Sin respuesta de la PS5 ("+hostOf()+"). ¿Está encendida y con QuestDirect cargado? Tras el modo reposo hay que volver a cargar el payload.":(e.getMessage()==null?e.toString():e.getMessage());}
+  String friendly(Exception e){if(e instanceof EOFException)return "La PS5 cerro el flujo; reconectando automaticamente";return unreachable(e)?"Sin respuesta de la PS5 ("+hostOf()+"). ¿Está encendida y con QuestDirect cargado? Comprueba tambien si la VPN bloquea la red local.":(e.getMessage()==null?e.toString():e.getMessage());}
   // The payload is not modified: look for the host answering /config.json on port 7520 in the Quest's /24.
   String scanNetwork(){
    String own=null;
@@ -190,11 +203,11 @@ public final class MainActivity extends Activity {
    return null;
   }
   boolean isPs5(String ip){
-   try(Socket probe=new Socket()){probe.connect(new InetSocketAddress(ip,7520),400);}catch(IOException e){return false;}
+   
    HttpURLConnection c=null;
-   try{c=(HttpURLConnection)new URL("http://"+ip+":7520/config.json").openConnection();c.setConnectTimeout(1500);c.setReadTimeout(1500);
+   try{c=(HttpURLConnection)new URL("http://"+ip+":7520/config.json").openConnection();c.setConnectTimeout(400);c.setReadTimeout(1500);
     if(c.getResponseCode()!=200)return false;
-    try(InputStream in=c.getInputStream()){byte[] b=new byte[4096];int n=in.read(b);return n>0&&new JSONObject(new String(b,0,Math.min(n,4096),"UTF-8")).has("sps");}
+    try(InputStream in=c.getInputStream();ByteArrayOutputStream out=new ByteArrayOutputStream()){byte[] b=new byte[2048];int n;while((n=in.read(b))!=-1){if(out.size()+n>65536)return false;out.write(b,0,n);}return new JSONObject(out.toString("UTF-8")).has("sps");}
    }catch(Exception e){return false;}finally{if(c!=null)c.disconnect();}
   }
   // Scans only after ~12 s of failed connections, at most every 30 s and off the reconnect threads, so it never delays a retry.
@@ -203,7 +216,7 @@ public final class MainActivity extends Activity {
    if(offline.incrementAndGet()<12||SystemClock.elapsedRealtime()-lastScan<30000||!scanning.compareAndSet(false,true))return;
    Thread scan=new Thread(()->{
     try{
-     draw("Buscando la PS5","Explorando la red local...","Debe estar encendida y con QuestDirect cargado");
+     if(SystemClock.elapsedRealtime()-lastRendered>5000)draw("Buscando la PS5","Explorando la red local...","Debe estar encendida y con QuestDirect cargado");
      String found=scanNetwork();
      if(found!=null&&!found.equals(hostOf())){baseUrl="http://"+found+":7520";getSharedPreferences("screen",0).edit().putString("host",found).apply();Log.i(TAG,"PS5 found at "+found);draw("PS5 encontrada",found,"Conectando...");}
      else if(found==null)Log.w(TAG,"PS5 not found on the local network");
@@ -229,6 +242,7 @@ public final class MainActivity extends Activity {
       try{if(info.getCapabilitiesForType("video/avc").isFormatSupported(format)){decoder=info.getName();break;}}catch(IllegalArgumentException ignored){}
      }
      if(decoder==null)throw new IOException("No hardware H.264 decoder available");
+     connection=connect("/frames");
      codec=MediaCodec.createByCodecName(decoder);codec.configure(format,video,null,0);codec.start();started=true;
      Log.i(TAG,"Decoder="+decoder+" 1920x1080 low-latency requested");
      final MediaCodec current=codec;
@@ -236,12 +250,11 @@ public final class MainActivity extends Activity {
       MediaCodec.BufferInfo info=new MediaCodec.BufferInfo();long logged=SystemClock.elapsedRealtime();long before=decoded;
       try{while(alive&&drain.get()){
        int index=current.dequeueOutputBuffer(info,10000);
-       if(index>=0){boolean render=alive&&drain.get()&&(info.flags&MediaCodec.BUFFER_FLAG_CODEC_CONFIG)==0;current.releaseOutputBuffer(index,render);if(render){decoded++;nativeVideoReady(true);}}
+       if(index>=0){boolean render=alive&&drain.get()&&(info.flags&MediaCodec.BUFFER_FLAG_CODEC_CONFIG)==0;current.releaseOutputBuffer(index,render);if(render){decoded++;lastRendered=SystemClock.elapsedRealtime();nativeVideoReady(true);}}
        else if(index==MediaCodec.INFO_OUTPUT_FORMAT_CHANGED)Log.i(TAG,"Output "+current.getOutputFormat());
        long now=SystemClock.elapsedRealtime();if(now-logged>=3000){Log.i(TAG,"video fps="+((decoded-before)*1000.0/(now-logged))+" decoded="+decoded+" audioPackets="+audioPackets);before=decoded;logged=now;}
       }}catch(Exception e){decodeError.set(e);}
      },"QuestDirect-Decode");output.start();
-     connection=connect("/frames");
      try(DataInputStream input=new DataInputStream(new BufferedInputStream(connection.getInputStream(),65536))){
       long previous=-1,unwrapped=0;byte[] packet=new byte[2097152];
       while(alive){
@@ -256,8 +269,8 @@ public final class MainActivity extends Activity {
        ByteBuffer buffer=codec.getInputBuffer(index);if(buffer==null||buffer.capacity()<length)throw new IOException("Decoder input capacity");buffer.clear();buffer.put(packet,0,length);codec.queueInputBuffer(index,0,length,unwrapped*1000000L/90000,0);
       }
      }
-    }catch(Exception e){if(alive){Log.e(TAG,"Video reconnect",e);nativeVideoReady(false);draw("Reconectando video",friendly(e),"Comprueba que QuestDirect siga activo en PS5");findPs5(e);}}
-    finally{close(connection);drain.set(false);join(output);if(codec!=null){if(started)try{codec.stop();}catch(Exception ignored){}codec.release();}nativeVideoReady(false);}
+    }catch(Exception e){if(alive){Log.e(TAG,"Video reconnect",e);recordFailure("video",e);nativeVideoReady(false);draw("Reconectando video",friendly(e),"Comprueba que QuestDirect siga activo en PS5");findPs5(e);}}
+    finally{lastRendered=0;close(connection);drain.set(false);join(output);if(codec!=null){if(started)try{codec.stop();}catch(Exception ignored){}codec.release();}nativeVideoReady(false);}
     if(alive)retry();
    }
   }
@@ -281,7 +294,7 @@ public final class MainActivity extends Activity {
        int offset=0;while(alive&&offset<count){int written=track.write(samples,offset,count-offset,AudioTrack.WRITE_BLOCKING);if(written<=0)throw new IOException("Audio write "+written);offset+=written;}audioPackets++;
       }
      }
-    }catch(Exception e){if(alive){Log.e(TAG,"Audio reconnect",e);findPs5(e);}}
+    }catch(Exception e){if(alive){Log.e(TAG,"Audio reconnect",e);recordFailure("audio",e);findPs5(e);}}
     finally{close(connection);if(track!=null){try{track.pause();track.flush();}catch(Exception ignored){}track.release();}}
     if(alive)retry();
    }

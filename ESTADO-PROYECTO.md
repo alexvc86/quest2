@@ -1,7 +1,28 @@
 # QuestDirect — estado y punto de reanudación
 
-Actualizado: 7 de diciembre de 2026 (Europe/Madrid).
+Actualizado: 8 de diciembre de 2026 (Europe/Madrid).
 Workspace: `C:\wamp64\www\quest2`.
+
+## Optimización: app 0.4.2 y payload 0.3.4 — 8 de diciembre
+
+- **App 0.4.2 (versionCode 13)** compilada e instalada en Quest por USB. SHA256 `C95932FE7C4F83F8E3F73060DDC5CA9045DCA74F872BC4FF78C70D98FE929FB6`. Conserva ajustes y ambientes. La app anteriormente instalada era 0.3.3.
+- Evita muestrear luz sin fotogramas nuevos o con vídeo parado; mantiene el límite de ~6 muestras/s introducido en las fuentes 0.4.1. Abre el flujo HTTP antes de crear MediaCodec para evitar crear decodificadores cuando el servidor rechaza la conexión.
+- Descubrimiento: lee el JSON completo con límite de 64 KiB, sin asumir que una lectura contiene toda la respuesta, y elimina la conexión TCP de sondeo redundante. Conserva el escaneo en segundo plano y limitado de 0.4.1.
+- Mensaje EOF comprensible; aviso de posible bloqueo de VPN en timeouts. No cambia ni elude la VPN. Errores persistentes en archivos privados `files/stream-errors.log` y `files/stream-errors.previous.log`, rotación al superar 128 KiB, incluyendo versión, hora, canal, servidor y pila. Evita perder evidencia cuando logcat rota.
+- **Payload 0.3.4** compilado y subido/verificado por descarga en `/data/pldmgr/payloads/local/questdirect-0.3.4/QuestDirect-0.3.4-ps5.elf`; 1.371.128 bytes, SHA256 `4933C79AD88F683F8A6E0D25386BCAB966F42CE75D26B83DC35D218D4CACD9B3`. Todavía no sustituido el proceso que transmite.
+- Solo tras limpieza de captura/worker confirmada y estado WORKING explícito: recuperación inicial de 2 s en lugar de 10 s; errores repetidos en menos de 60 s elevan la espera a 4/8/10 s. Reposo, monitor indisponible o estado incierto conservan espera conservadora; la estabilización de 10 s al despertar sigue intacta. No se repiten llamadas remotas pendientes ni se fuerza una reapertura insegura. No se cambió el umbral de 2 s sin fotogramas.
+- Pruebas nativas en Quest: política de reposo y nuevo retroceso de reintentos, RPC parcial/timeout/EOF, listener HTTP/parada y limpieza de captura: todas pasan. `scripts/test-reconnect.py` verifica configuración fragmentada, dos EOF provocados, registro persistente y recuperación automática de vídeo en el mismo proceso. Evidencias en `host/diagnostics/2026-12-08/optimization/`.
+- **Límite:** estas mejoras reducen trabajo y espera evitables; no demuestran resuelta la causa original de `ReadVideo 0x81950009`. Pendiente lanzar el nuevo payload tras cerrar correctamente el anterior y validar partida prolongada y reposo con esta combinación.
+
+## Incidente de conexión y cortes — 8 de diciembre de 2026
+
+- Quest por USB autorizado: versión realmente instalada **0.3.3, versionCode 10**; no asumir que la 0.4.1 documentada abajo está instalada.
+- PS5 responde en `192.168.1.137:7520`, captura ~60 fps. Prueba desde PC: 896 fotogramas válidos en 15 s. No demuestra recepción en Quest.
+- Causa del bloqueo actual identificada: WireGuard (`com.wireguard.android`) activo, interfaz `tun0` con `10.2.0.2`, ruta por defecto VPN. QuestDirect intenta llegar a PS5 desde esa IP y acumula timeouts; Wi-Fi del Quest es `192.168.1.141`.
+- Usuario autorizó desconectar temporalmente VPN. Se detuvo WireGuard y se comprobó que `tun0` desapareció. El usuario confirmó después «ya transmite». Conexión recuperada sin reiniciar PS5 ni reemplazar el payload.
+- Cortes de ayer son un problema adicional: registro anterior PS5 contiene seis recuperaciones por `ReadVideo 0x81950009` en ~3 h 56 min, con cierre seguro; una de las capturas duró ~3 h 17 min. No atribuir esos cortes a VPN sin evidencia. La espera de recuperación actual añade 10 s a cada corte. La validación de un ciclo de reposo no establece estabilidad prolongada.
+- Revisión del mensaje recordado como «AEOF»: compatible con `java.io.EOFException`, pero no confirmado porque el logcat guardado del Quest no conserva ese error. En PS5 los seis cortes aparecen a los 0:53, 5:16, 11:16, 12:17, 39:03 y 3:56:05 desde el inicio de la sesión. En todos: ReadVideo `0x81950009`, petición de keyframe `0x81950008`, dos segundos sin fotogramas, limpieza y reapertura. El código de recuperación cambia la generación de vídeo y termina las conexiones antiguas: esto puede producir EOF en el lector del visor. El cierre es consecuencia de la recuperación; la causa original de la parada del codificador sigue sin demostrar. No se modificaron umbrales ni tiempos basándose solo en esta hipótesis.
+- Evidencias en `host/diagnostics/2026-12-08/disconnect/`: `quest-usb-log.txt`, `quest-usb-version.txt`, `connectivity.txt`, `inject.txt`, `inject.1.txt`, `pc-stream-check.json`. Los archivos iniciales `quest-log.txt` y `quest-version.txt` proceden de otro dispositivo ADB de red y no sirven como evidencia del Quest; usar los archivos `quest-usb-*`.
 
 ## Payload PS5 0.3.2 — recuperación tras reposo (7 de diciembre)
 
